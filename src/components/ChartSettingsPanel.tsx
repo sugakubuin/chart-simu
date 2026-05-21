@@ -92,39 +92,28 @@ export function ChartSettingsPanel() {
           <div className="flex gap-3">
             {(
               [
-                ['ma5', '5MA', cs.ma5Color],
-                ['ma25', '25MA', cs.ma25Color],
-                ['ma75', '75MA', cs.ma75Color],
+                ['ma5', '5MA（黄）'],
+                ['ma25', '25MA（青）'],
+                ['ma75', '75MA（紫）'],
               ] as const
-            ).map(([key, label, colorKey]) => {
+            ).map(([key, label]) => {
               const maKey = key as 'ma5' | 'ma25' | 'ma75'
-              const colorField = colorKey as 'ma5Color' | 'ma25Color' | 'ma75Color'
               return (
-              <label key={key} className="flex items-center gap-1 text-slate-300">
-                <input
-                  type="checkbox"
-                  checked={cs[maKey]}
-                  onChange={(e) =>
-                    dispatch({
-                      type: 'SET_CHART_SETTINGS',
-                      payload: { [maKey]: e.target.checked },
-                    })
-                  }
-                />
-                {label}
-                <input
-                  type="color"
-                  value={cs[colorField]}
-                  onChange={(e) =>
-                    dispatch({
-                      type: 'SET_CHART_SETTINGS',
-                      payload: { [colorField]: e.target.value },
-                    })
-                  }
-                  className="h-5 w-8 cursor-pointer rounded border-0"
-                />
-              </label>
-            )})}
+                <label key={key} className="flex items-center gap-1 text-slate-300">
+                  <input
+                    type="checkbox"
+                    checked={cs[maKey]}
+                    onChange={(e) =>
+                      dispatch({
+                        type: 'SET_CHART_SETTINGS',
+                        payload: { [maKey]: e.target.checked },
+                      })
+                    }
+                  />
+                  {label}
+                </label>
+              )
+            })}
           </div>
         </div>
 

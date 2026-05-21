@@ -76,9 +76,6 @@ export interface ChartSettings {
   ma5: boolean
   ma25: boolean
   ma75: boolean
-  ma5Color: string
-  ma25Color: string
-  ma75Color: string
   maType: MaType
   showBB: boolean
   showRSI: boolean

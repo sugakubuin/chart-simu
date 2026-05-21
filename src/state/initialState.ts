@@ -38,8 +38,13 @@ export function createGroup(
   }
 }
 
+export function randomSeed(): number {
+  return Math.floor(Math.random() * 2_147_483_646) + 1
+}
+
 export function createInitialState(): SimulationState {
   const initialPrice = 1000
+  const seed = randomSeed()
   return {
     status: 'idle',
     tick: 0,
@@ -53,23 +58,20 @@ export function createInitialState(): SimulationState {
     candles: [],
     tickTrades: [],
     chartSettings: {
-      timeframe: 5,
-      displayCount: 500,
+      timeframe: 30,
+      displayCount: 1000,
       bullishColor: 'green',
       ma5: true,
       ma25: true,
-      ma75: false,
-      ma5Color: '#fbbf24',
-      ma25Color: '#60a5fa',
-      ma75Color: '#c084fc',
+      ma75: true,
       maType: 'SMA',
-      showBB: false,
-      showRSI: false,
+      showBB: true,
+      showRSI: true,
     },
     simSettings: {
       initialPrice,
       tickSize: 1,
-      seed: 42,
+      seed,
       tickIntervalMs: 500,
       speedMultiplier: 1,
       mode: 'auto',

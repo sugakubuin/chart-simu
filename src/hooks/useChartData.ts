@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useSim } from '../state/context'
 import { buildOrderBookWithGroups } from '../simulation/matching'
 import { calcBollinger, calcMA, calcRSI } from '../simulation/indicators'
+import { formatSimTime } from '../utils/formatSimTime'
 
 export function useChartData() {
   const { state } = useSim()
@@ -23,12 +24,13 @@ export function useChartData() {
       : null
 
     const bb = chartSettings.showBB ? calcBollinger(closes) : null
-    const rsi = chartSettings.showRSI ? calcRSI(closes) : null
+    const rsiPeriod = Math.min(14, Math.max(2, closes.length - 1))
+    const rsi = chartSettings.showRSI ? calcRSI(closes, rsiPeriod) : null
 
     const chartRows = display.map((c, i) => ({
       ...c,
       index: i,
-      label: new Date(c.timestamp * 1000).toLocaleTimeString('ja-JP'),
+      label: formatSimTime(c.timestamp),
       ma5: ma5?.[i] ?? null,
       ma25: ma25?.[i] ?? null,
       ma75: ma75?.[i] ?? null,

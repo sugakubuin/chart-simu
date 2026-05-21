@@ -4,39 +4,29 @@ import type { ParticipantGroup } from '../types'
 interface Props {
   groups: OrderBookGroupQty[]
   groupById: Map<string, ParticipantGroup>
-  align: 'left' | 'right'
 }
 
-export function OrderBookGroupLabels({ groups, groupById, align }: Props) {
+export function OrderBookGroupLabels({ groups, groupById }: Props) {
   if (groups.length === 0) return null
 
   return (
-    <div
-      className={`mt-0.5 space-y-0.5 text-[9px] leading-tight ${
-        align === 'right' ? 'text-right' : 'text-left'
-      }`}
-    >
+    <span className="inline-flex max-w-full items-center gap-1 overflow-hidden">
       {groups.map((g) => {
         const meta = groupById.get(g.groupId)
         return (
-          <div
+          <span
             key={g.groupId}
-            className={`flex items-center gap-0.5 ${
-              align === 'right' ? 'justify-end' : 'justify-start'
-            }`}
+            className="inline-flex max-w-[4.5rem] shrink-0 items-center gap-0.5 overflow-hidden text-[9px] leading-none"
             title={meta?.name}
           >
             <span
               className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
               style={{ backgroundColor: meta?.color ?? '#64748b' }}
             />
-            <span className="truncate max-w-[4.5rem] text-slate-400">
-              {meta?.name ?? '—'}
-            </span>
-            <span className="tabular-nums text-slate-500">{g.qty.toLocaleString()}</span>
-          </div>
+            <span className="truncate text-slate-400">{meta?.name ?? '—'}</span>
+          </span>
         )
       })}
-    </div>
+    </span>
   )
 }

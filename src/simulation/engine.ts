@@ -1,11 +1,10 @@
+import { MAX_TRADE_HISTORY } from '../constants/simulation'
 import type { SimulationState } from '../types'
 import { aggregateCandles } from './candles'
 import { ensureNearTouchLiquidity } from './liquidity'
 import { matchOrders } from './matching'
 import { generateOrdersForTick } from './orderGenerator'
 import { SeededRandom } from './random'
-
-const MAX_TRADE_HISTORY = 100_000
 
 let rng = new SeededRandom(42)
 

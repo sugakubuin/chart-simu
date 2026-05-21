@@ -1,25 +1,49 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, type RefObject } from 'react'
 
 export function useChartScroll(
   scrollRef: RefObject<HTMLDivElement | null>,
   candleCount: number
 ) {
-  const stickToEndRef = useRef(true)
+  const stickToEndRef = useRef(false)
   const prevCandleCountRef = useRef(0)
+
+  const scrollToStart = useCallback(() => {
+    const el = scrollRef.current
+    if (!el) return
+    stickToEndRef.current = false
+    requestAnimationFrame(() => {
+      el.scrollLeft = 0
+    })
+  }, [scrollRef])
+
+  const scrollToEnd = useCallback(() => {
+    const el = scrollRef.current
+    if (!el) return
+    stickToEndRef.current = true
+    requestAnimationFrame(() => {
+      el.scrollLeft = el.scrollWidth - el.clientWidth
+    })
+  }, [scrollRef])
 
   useEffect(() => {
     const el = scrollRef.current
     if (!el) return
 
-    const grew = candleCount > prevCandleCountRef.current
+    const prev = prevCandleCountRef.current
     prevCandleCountRef.current = candleCount
 
+    if (prev === 0 && candleCount > 0) {
+      scrollToStart()
+      return
+    }
+
+    const grew = candleCount > prev
     if (!grew || !stickToEndRef.current) return
 
     requestAnimationFrame(() => {
       el.scrollLeft = el.scrollWidth - el.clientWidth
     })
-  }, [candleCount, scrollRef])
+  }, [candleCount, scrollRef, scrollToStart])
 
   const onScroll = () => {
     const el = scrollRef.current
@@ -43,12 +67,5 @@ export function useChartScroll(
     onScroll()
   }
 
-  const scrollToEnd = () => {
-    const el = scrollRef.current
-    if (!el) return
-    stickToEndRef.current = true
-    el.scrollLeft = el.scrollWidth - el.clientWidth
-  }
-
-  return { onScroll, onWheel, scrollToEnd, stickToEndRef }
+  return { onScroll, onWheel, scrollToEnd, scrollToStart, stickToEndRef }
 }

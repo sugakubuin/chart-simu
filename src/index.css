@@ -15,3 +15,15 @@ body {
 #root {
   min-height: 100vh;
 }
+
+/** チャート横スクロール領域 — スクロールバー非表示（ホイール操作は維持） */
+.chart-scroll-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.chart-scroll-hide::-webkit-scrollbar {
+  display: none;
+  height: 0;
+  width: 0;
+}

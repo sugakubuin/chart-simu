@@ -16,7 +16,7 @@ export function PriceAxisLabels({ domain, height, width, side }: Props) {
   return (
     <div
       className={`flex shrink-0 flex-col justify-between tabular-nums text-[10px] text-slate-400 ${
-        side === 'right' ? 'items-end pl-1' : 'items-start pr-1'
+        side === 'right' ? 'items-start pl-0.5' : 'items-end pr-0.5'
       }`}
       style={{ width, height }}
     >

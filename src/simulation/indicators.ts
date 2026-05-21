@@ -41,24 +41,25 @@ export function calcBollinger(
   closes: number[],
   period = 20
 ): { upper1: (number | null)[]; lower1: (number | null)[]; upper2: (number | null)[]; lower2: (number | null)[]; mid: (number | null)[] } {
-  const mid = calcSMA(closes, period)
+  const p = Math.min(period, Math.max(2, closes.length))
+  const mid = calcSMA(closes, p)
   const upper1: (number | null)[] = []
   const lower1: (number | null)[] = []
   const upper2: (number | null)[] = []
   const lower2: (number | null)[] = []
 
   for (let i = 0; i < closes.length; i++) {
-    if (mid[i] === null || i < period - 1) {
+    if (mid[i] === null || i < p - 1) {
       upper1.push(null)
       lower1.push(null)
       upper2.push(null)
       lower2.push(null)
       continue
     }
-    const slice = closes.slice(i - period + 1, i + 1)
+    const slice = closes.slice(i - p + 1, i + 1)
     const mean = mid[i]!
     const variance =
-      slice.reduce((s, v) => s + (v - mean) ** 2, 0) / period
+      slice.reduce((s, v) => s + (v - mean) ** 2, 0) / p
     const std = Math.sqrt(variance)
     upper1.push(mean + std)
     lower1.push(mean - std)

@@ -1,9 +1,9 @@
 import merge from 'lodash/merge'
 import type { ChartSettings, ParticipantGroup, SimSettings, SimulationState } from '../types'
-import { buildCandlesFromTrades } from '../simulation/candles'
 import { runSimulationTick, setSeed } from '../simulation/engine'
 import { PRESETS, PRESET_LABELS } from '../simulation/presets'
 import { createGroup, createInitialState } from './initialState'
+import { rebuildCandlesFromTradeHistory } from './rebuildCandles'
 
 export type SimAction =
   | { type: 'TICK' }
@@ -48,18 +48,13 @@ export function simReducer(state: SimulationState, action: SimAction): Simulatio
       const timeframeChanged =
         action.payload.timeframe !== undefined &&
         action.payload.timeframe !== state.chartSettings.timeframe
+      const displayCountChanged =
+        action.payload.displayCount !== undefined &&
+        action.payload.displayCount !== state.chartSettings.displayCount
 
       let candles = state.candles
-      if (timeframeChanged) {
-        candles =
-          state.tradeHistory.length > 0
-            ? buildCandlesFromTrades(
-                state.tradeHistory,
-                chartSettings.timeframe,
-                state.openPrice,
-                chartSettings.displayCount
-              )
-            : []
+      if (timeframeChanged || displayCountChanged) {
+        candles = rebuildCandlesFromTradeHistory(state, chartSettings)
       }
 
       return { ...state, chartSettings, candles }

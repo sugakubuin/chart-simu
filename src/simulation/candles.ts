@@ -39,7 +39,44 @@ export function buildCandlesFromTrades(
     }
   }
 
-  return candles.slice(-maxCandles)
+  const filled = fillCandlePeriodGaps(candles, timeframeSec, initialPrice)
+  return filled.slice(-maxCandles)
+}
+
+/** 約定のない期間も前終値で足を補い、時間足切り替え後も連続したチャートにする */
+function fillCandlePeriodGaps(
+  candles: Candle[],
+  timeframeSec: TimeframeSec,
+  initialPrice: number
+): Candle[] {
+  if (candles.length === 0) return []
+
+  const sorted = [...candles].sort((a, b) => a.timestamp - b.timestamp)
+  const firstTs = sorted[0]!.timestamp
+  const lastTs = sorted[sorted.length - 1]!.timestamp
+  const byPeriod = new Map(sorted.map((c) => [c.timestamp, c]))
+
+  const filled: Candle[] = []
+  let prevClose = initialPrice
+
+  for (let period = firstTs; period <= lastTs; period += timeframeSec) {
+    const existing = byPeriod.get(period)
+    if (existing) {
+      filled.push(existing)
+      prevClose = existing.close
+      continue
+    }
+    filled.push({
+      open: prevClose,
+      high: prevClose,
+      low: prevClose,
+      close: prevClose,
+      volume: 0,
+      timestamp: period,
+    })
+  }
+
+  return filled
 }
 
 /** ティックごとの現値も high/low に反映（約定がなくても期間内の値動きで髭が出る） */
